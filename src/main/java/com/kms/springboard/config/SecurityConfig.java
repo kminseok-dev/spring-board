@@ -28,8 +28,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/","/api/boards","/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.POST,"/api/users/login","/api/users/register").permitAll()
+                        .requestMatchers("/","/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,"api/boards").permitAll()
+                        .requestMatchers(HttpMethod.GET,"api/boards/**").permitAll()
                         .anyRequest().authenticated()
                 );
 
@@ -41,6 +42,7 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
     @Bean
     JwtAuthenticationFilter jwtAuthenticationFilter(){
         return new JwtAuthenticationFilter(jwtTokenProvider);
