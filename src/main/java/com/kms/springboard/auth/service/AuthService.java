@@ -7,11 +7,8 @@ import jakarta.servlet.http.HttpServletResponse;
 public interface AuthService {
 
     JwtTokenResponse login(LoginDto loginDto);
+
     JwtTokenResponse refreshToken(String refreshToken);
 
-    void logout(String authHeader, String refreshToken, HttpServletResponse response);
-
-    void setRefreshTokenCookie(HttpServletResponse response, String refreshToken);
-
-    boolean validateToken(String authHeader);
+    void logout(String authHeader, String refreshToken);
 }

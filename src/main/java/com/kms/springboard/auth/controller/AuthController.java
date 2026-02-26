@@ -6,6 +6,7 @@ import com.kms.springboard.auth.dto.LoginDto;
 import com.kms.springboard.auth.dto.RefreshTokenRequestDto;
 import com.kms.springboard.auth.service.AuthService;
 import com.kms.springboard.common.dto.ApiResponse;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,7 +31,8 @@ public class AuthController {
         log.info("Login attempt for user: {}", loginDto.getUserId());
 
         JwtTokenResponse tokenResponse = authService.login(loginDto);
-        authService.setRefreshTokenCookie(response, tokenResponse.getRefreshToken());
+
+        setRefreshTokenCookie(response, tokenResponse.getRefreshToken());
 
         return ResponseEntity.ok(ApiResponse.success("로그인 성공", tokenResponse));
     }
@@ -43,11 +45,11 @@ public class AuthController {
 
         String authHeader = request.getHeader("Authorization");
         log.info("Logout attempt for user: {}", authHeader);
-        log.info("Refresh token: {}", refreshToken);
-        authService.logout(authHeader,refreshToken,response);
+
+        authService.logout(authHeader,refreshToken);
+        clearRefreshTokenCookie(response);
 
         return ResponseEntity.ok(ApiResponse.success("로그아웃되었습니다",null));
-
     }
 
     @PostMapping("/refresh")
@@ -63,11 +65,31 @@ public class AuthController {
         log.info("Refresh attempt for user: {}", refreshToken);
 
         JwtTokenResponse tokenResponse = authService.refreshToken(refreshToken);
-        authService.setRefreshTokenCookie(response, tokenResponse.getRefreshToken());
+
+        setRefreshTokenCookie(response, tokenResponse.getRefreshToken());
 
         return ResponseEntity.ok(ApiResponse.success("토큰 쿠키 설정 완료",tokenResponse));
     }
 
+    public void setRefreshTokenCookie(HttpServletResponse response, String refreshToken) {
+        Cookie cookie = new Cookie("REFRESH_TOKEN", refreshToken);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setMaxAge(7 * 24 * 60 * 60);
 
+        response.addCookie(cookie);
+        log.debug("Refresh token 쿠키 설정 완료");
+    }
 
+    private void clearRefreshTokenCookie(HttpServletResponse response) {
+        Cookie cookie = new Cookie("REFRESH_TOKEN", null);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+        response.addCookie(cookie);
+
+    }
 }
