@@ -2,6 +2,7 @@ package com.kms.springboard.like.repository;
 
 
 import com.kms.springboard.like.entity.LikeEntity;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,10 @@ public interface LikeRepository extends JpaRepository<LikeEntity, Long> {
     @Modifying
     @Query("DELETE FROM LikeEntity l WHERE l.board.id = :boardId AND l.userId = :userId")
     void deleteByBoardIDAndUserId(Long boardId, String userId);
+
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM LikeEntity l WHERE l.board.id = :boardId")
+    void deleteAllByBoardId(Long boardId);
 
     @Query("SELECT COUNT(l) FROM LikeEntity l WHERE l.board.id = :boardId")
     long countByBoardId(Long boardId);

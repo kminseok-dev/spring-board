@@ -4,8 +4,6 @@ spring:
 
 ---
 spring:
-  main:
-    allow-bean-definition-overriding: true
   config:
     activate:
       on-profile: local
@@ -28,16 +26,13 @@ spring:
       connect-timeout: 3000ms
       timeout: 3000ms
 
-# 🔥 JWT 설정 추가
 jwt:
-  secret: "MyVerySecureJWTSecretKeyForDevelopmentThatIsAtLeast32BytesLongToMeetSecurityRequirements123456789"
+  secret: ${JWT_SECRET}  # 32바이트 이상. 저장소에 평문으로 두지 않는다
   access-expiration-ms: 86400000  # 24시간 (밀리초)
   refresh-expiration-ms: 604800000
 
 ---
 spring:
-  main:
-    allow-bean-definition-overriding: true
   config:
     activate:
       on-profile: prod
@@ -54,7 +49,7 @@ spring:
     database-platform: org.hibernate.dialect.MySQL8Dialect
 
   data:
-    redis:     # redis
+    redis:
       host: ${REDIS_HOST:localhost}
       port: 6379
       connect-timeout: 3000ms
@@ -67,9 +62,8 @@ spring:
 
 
 
-# 🔥 운영환경용 JWT 설정 (환경변수 사용 권장)
 jwt:
-  secret: ${JWT_SECRET}  # 환경변수에서 가져오기
+  secret: ${JWT_SECRET}
   access-expiration-ms: ${JWT_EXPIRATION:86400000}  # 기본값 24시간
   refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION:604800000}
 

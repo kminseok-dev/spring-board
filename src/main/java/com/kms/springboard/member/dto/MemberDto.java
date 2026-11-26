@@ -22,13 +22,16 @@ public class MemberDto {
     @NotBlank(message = "이름을 입력해주세요")
     private String username;
 
+    @NotBlank(message = "닉네임을 입력해주세요")
+    private String nickname;
+
     @NotBlank(message = "이메일을 입력해주세요")
     @Email(message = "이메일 형식이 올바르지 않습니다")
     @Size(max = 255, message = "이메일은 255자 이하여야 합니다")
     private String email;
 
     @NotBlank(message = "비밀번호를 입력해주세요")
-    @Size(min=3,max=64,message = "비밀번호는 3~64자여야 합니다")
+    @Size(min=8,max=64,message = "비밀번호는 8~64자여야 합니다")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
