@@ -4,8 +4,6 @@ spring:
 
 ---
 spring:
-  main:
-    allow-bean-definition-overriding: true
   config:
     activate:
       on-profile: local
@@ -30,14 +28,12 @@ spring:
 
 # 🔥 JWT 설정 추가
 jwt:
-  secret: "MyVerySecureJWTSecretKeyForDevelopmentThatIsAtLeast32BytesLongToMeetSecurityRequirements123456789"
+  secret: ${JWT_SECRET}  # 32바이트 이상. 저장소에 평문으로 두지 않는다
   access-expiration-ms: 86400000  # 24시간 (밀리초)
   refresh-expiration-ms: 604800000
 
 ---
 spring:
-  main:
-    allow-bean-definition-overriding: true
   config:
     activate:
       on-profile: prod

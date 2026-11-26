@@ -9,4 +9,5 @@ public interface LikeService {
     Long getLikeCount(Long boardId);
     Page<LikeDto> getLikeUsers(Long boardId, Pageable pageable);
     Page<LikeDto> getUserLikeBoards(String userId, Pageable pageable);
+    void deleteAllByBoardId(Long boardId);
 }

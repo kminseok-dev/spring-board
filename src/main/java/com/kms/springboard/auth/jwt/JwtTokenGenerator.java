@@ -25,8 +25,8 @@ public class JwtTokenGenerator {
        Date accessTokenExpiryDate = new Date(now.getTime() + accessTokenExpiration);
        Date refreshTokenExpiryDate = new Date(now.getTime() + refreshTokenExpiration);
 
-       String accessToken = jwtTokenProvider.generate(userId, accessTokenExpiryDate);
-       String refreshToken = jwtTokenProvider.generate(userId, refreshTokenExpiryDate);
+       String accessToken = jwtTokenProvider.generate(userId, accessTokenExpiryDate, JwtTokenProvider.ACCESS);
+       String refreshToken = jwtTokenProvider.generate(userId, refreshTokenExpiryDate, JwtTokenProvider.REFRESH);
 
        return JwtTokenResponse.of(
                accessToken,

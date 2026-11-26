@@ -22,6 +22,10 @@ public interface LikeRepository extends JpaRepository<LikeEntity, Long> {
     @Query("DELETE FROM LikeEntity l WHERE l.board.id = :boardId AND l.userId = :userId")
     void deleteByBoardIDAndUserId(Long boardId, String userId);
 
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM LikeEntity l WHERE l.board.id = :boardId")
+    void deleteAllByBoardId(Long boardId);
+
     @Query("SELECT COUNT(l) FROM LikeEntity l WHERE l.board.id = :boardId")
     long countByBoardId(Long boardId);
 }

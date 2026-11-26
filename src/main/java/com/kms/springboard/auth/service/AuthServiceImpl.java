@@ -7,7 +7,6 @@ import com.kms.springboard.auth.jwt.JwtTokenProvider;
 import com.kms.springboard.common.Normalizer;
 import com.kms.springboard.member.entity.MemberEntity;
 import com.kms.springboard.member.repository.MemberRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -19,8 +18,11 @@ import org.springframework.util.StringUtils;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-@Transactional
+@Transactional(readOnly = true)
 public class AuthServiceImpl implements AuthService {
+
+    // 아이디가 없는 경우와 비밀번호가 틀린 경우를 같은 응답으로 돌려 아이디 존재 여부를 노출하지 않는다
+    private static final String LOGIN_FAILED = "아이디 또는 비밀번호가 일치하지 않습니다";
 
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
@@ -35,10 +37,10 @@ public class AuthServiceImpl implements AuthService {
         String normalizedUserId = normalizer.normalize(loginDto.getUserId());
 
         MemberEntity member = memberRepository.findByUserId(normalizedUserId)
-                .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다"));
+                .orElseThrow(() -> new BadCredentialsException(LOGIN_FAILED));
 
         if(!passwordEncoder.matches(loginDto.getPassword(), member.getPassword())) {
-            throw new BadCredentialsException(" 비밀번호가 일치하지 않습니다");
+            throw new BadCredentialsException(LOGIN_FAILED);
         }
         JwtTokenResponse tokenResponse = jwtTokenGenerator.generateToken(normalizedUserId);
 
@@ -53,7 +55,7 @@ public class AuthServiceImpl implements AuthService {
         if(!StringUtils.hasText(refreshToken)) {
             throw new BadCredentialsException("Refresh token이 필요합니다");
         }
-        if(!jwtTokenProvider.validateToken(refreshToken)) {
+        if(!jwtTokenProvider.validateToken(refreshToken, JwtTokenProvider.REFRESH)) {
             throw new BadCredentialsException("유효하지 않은 refresh token입니다");
         }
 
@@ -64,8 +66,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         JwtTokenResponse newTokenResponse = jwtTokenGenerator.generateToken(userId);
-
-        tokenService.deleteRefreshToken(userId);
+        // set은 기존 값을 덮어쓰므로 delete 후 save가 필요 없다
         tokenService.saveRefreshToken(userId, newTokenResponse.getRefreshToken());
 
         log.info("토큰 리프레시 완료: {}", userId);
@@ -76,54 +77,29 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void logout(String authHeader, String refreshToken) {
-        String userId = extractUserIdFromAccessToken(authHeader);
-        blacklistAccessToken(authHeader, refreshToken);
-        deleteRefreshToken(userId, refreshToken);
+        String accessToken = bearerToken(authHeader);
+        String userId = null;
 
+        if(accessToken != null && jwtTokenProvider.validateToken(accessToken, JwtTokenProvider.ACCESS)) {
+            userId = jwtTokenProvider.getUserIdFromToken(accessToken);
+            // 만료 전까지 이 access token으로 다시 인증하지 못하게 막는다
+            tokenService.addToBlacklist(accessToken);
+        } else if(StringUtils.hasText(refreshToken)
+                && jwtTokenProvider.validateToken(refreshToken, JwtTokenProvider.REFRESH)) {
+            // access token이 이미 만료됐어도 refresh token으로 사용자를 찾아 세션을 끝낸다
+            userId = jwtTokenProvider.getUserIdFromToken(refreshToken);
+        }
+
+        if(userId != null) {
+            tokenService.deleteRefreshToken(userId);
+        }
         log.info("로그아웃: {}", userId);
     }
 
-    private String extractUserIdFromAccessToken(String authHeader) {
-        if(!StringUtils.hasText(authHeader) || !authHeader.startsWith("Bearer ")) {
-            return null;
+    private String bearerToken(String authHeader) {
+        if(StringUtils.hasText(authHeader) && authHeader.startsWith("Bearer ")) {
+            return authHeader.substring(7).trim();
         }
-        try{
-            String accessToken = authHeader.substring(7);
-            return jwtTokenProvider.getUserIdFromToken(accessToken);
-        } catch (Exception e) {
-            log.error("userId 추출 실패");
-            return null;
-        }
-    }
-
-    private void blacklistAccessToken(String authHeader, String userId) {
-        if(StringUtils.hasText(authHeader) || !authHeader.startsWith("Bearer ")) {
-            return;
-        }
-        try{
-            String accessToken = authHeader.substring(7);
-            if(jwtTokenProvider.validateToken(accessToken)) {
-                tokenService.addToBlacklist(accessToken);
-                log.info("accessToken 블랙리스트 등록: {}", userId);
-            }
-        } catch (Exception e) {
-            log.error("블랙리스트 등록 실패");
-        }
-    }
-
-    private void deleteRefreshToken(String userId, String refreshToken) {
-        if(userId == null && !StringUtils.hasText(refreshToken)) {
-            return;
-        }
-        try{
-            String targetUserId = userId;
-            if(targetUserId == null) {
-                targetUserId = jwtTokenProvider.getUserIdFromToken(refreshToken);
-            }
-            tokenService.deleteRefreshToken(targetUserId);
-            log.info("RefreshToken 삭제");
-        } catch (Exception e) {
-            log.error("RefreshToken 삭제 실패");
-        }
+        return null;
     }
 }
