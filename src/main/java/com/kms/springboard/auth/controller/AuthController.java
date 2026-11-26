@@ -42,7 +42,6 @@ public class AuthController {
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @CookieValue(value = REFRESH_COOKIE, required = false) String refreshToken,
             HttpServletResponse response){
-        // 토큰 값은 로그에 남기지 않는다
         authService.logout(authHeader, refreshToken);
         setRefreshTokenCookie(response, null, 0);
 

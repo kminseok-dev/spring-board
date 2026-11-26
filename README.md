@@ -11,7 +11,6 @@
 | Persistence | Spring Data JPA, MySQL |
 | Auth | Spring Security, JWT (JJWT 0.11.5) |
 | Cache / Token | Redis |
-| View | Thymeleaf |
 | Infra | Docker Compose (Redis) |
 | Review | CodeRabbit (PR 자동 리뷰) |
 

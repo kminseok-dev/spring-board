@@ -23,7 +23,6 @@ public class MemberController {
     private final MemberService memberService;
     private final Normalizer normalizer;
 
-    // 중복(409)·검증 실패(400)는 GlobalExceptionHandler가 사유와 함께 응답한다
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<Void>> register(@Valid @RequestBody MemberDto memberDto){
         memberService.saveDto(memberDto);
@@ -37,7 +36,6 @@ public class MemberController {
         MemberEntity member = memberService.findByUserId(normalizedUserId)
                 .orElseThrow(() -> new EntityNotFoundException("회원을 찾을 수 없습니다"));
 
-        // 이메일은 본인 조회일 때만 내려준다
         boolean self = normalizedUserId.equals(SecurityUtils.getCurrentUserId());
         MemberResponseDto res = MemberResponseDto.builder()
                 .userId(member.getUserId())

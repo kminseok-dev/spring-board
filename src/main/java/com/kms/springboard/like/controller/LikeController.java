@@ -33,7 +33,6 @@ public class LikeController {
         return ResponseEntity.ok(ApiResponse.success("좋아요 개수 조회", likeService.getLikeCount(boardId)));
     }
 
-    // 기존 /api/boards/like/{boardId} 와 /api/boards/like/{userId} 는 같은 경로라 요청 시 어느 쪽인지 정할 수 없었다
     @GetMapping("/api/boards/{boardId}/likes")
     public ResponseEntity<ApiResponse<Page<LikeDto>>> getLikeUsers(
             @PathVariable Long boardId,

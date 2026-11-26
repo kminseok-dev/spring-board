@@ -66,7 +66,6 @@ public class AuthServiceImpl implements AuthService {
         }
 
         JwtTokenResponse newTokenResponse = jwtTokenGenerator.generateToken(userId);
-        // set은 기존 값을 덮어쓰므로 delete 후 save가 필요 없다
         tokenService.saveRefreshToken(userId, newTokenResponse.getRefreshToken());
 
         log.info("토큰 리프레시 완료: {}", userId);
@@ -82,7 +81,6 @@ public class AuthServiceImpl implements AuthService {
 
         if(accessToken != null && jwtTokenProvider.validateToken(accessToken, JwtTokenProvider.ACCESS)) {
             userId = jwtTokenProvider.getUserIdFromToken(accessToken);
-            // 만료 전까지 이 access token으로 다시 인증하지 못하게 막는다
             tokenService.addToBlacklist(accessToken);
         } else if(StringUtils.hasText(refreshToken)
                 && jwtTokenProvider.validateToken(refreshToken, JwtTokenProvider.REFRESH)) {

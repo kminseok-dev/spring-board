@@ -37,7 +37,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/boards", "/api/boards/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                // 인증 없이 보호된 API를 부르면 403이 아니라 401
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
 
         // @Bean으로 등록하면 서블릿 필터로도 한 번 더 등록되므로 체인에만 추가한다

@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
-/** 컨트롤러마다 try/catch로 흩어져 있던 예외 → HTTP 상태 매핑을 한 곳에 모은다 */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -34,7 +33,6 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
-    /** 아이디·이메일 중복 등 서비스에서 판단한 충돌 */
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ApiResponse<Void>> conflict(IllegalStateException e) {
         return error(HttpStatus.CONFLICT, e.getMessage());

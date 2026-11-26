@@ -35,7 +35,6 @@ public class LikeServiceImpl implements LikeService {
     private static final Duration CACHE_TTL = Duration.ofHours(24);
 
 
-    // 같은 사용자의 동시 요청은 uk_likes_board_user 위반 → GlobalExceptionHandler가 409로 응답
     @Override
     public boolean toggleLike(Long boardId, String userId) {
         boolean liked;
@@ -97,7 +96,6 @@ public class LikeServiceImpl implements LikeService {
 
     // 캐시가 없을 때 INCR하면 실제 개수와 무관하게 1부터 시작하므로, 변경 시에는 지우고 다음 조회에서 DB로 다시 센다.
     // 커밋 전에 지우면 그 사이 조회가 이전 개수를 다시 캐시할 수 있어 커밋 후에 지운다.
-    // ponytail: 커밋 직전에 DB를 읽은 조회가 삭제 뒤에 캐시를 쓰는 좁은 경합은 남는다(TTL로 회복). 정확도가 중요해지면 버전 키나 Redis 원자 연산으로 바꾼다
     private void evictLikeCount(Long boardId) {
         String key = LIKE_COUNT_PREFIX + boardId;
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {

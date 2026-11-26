@@ -28,7 +28,6 @@ public class MemberServiceImpl implements MemberService {
         if(memberRepository.existsByUserId(normalizedUserId)) {
             throw new IllegalStateException("이미 존재하는 아이디입니다");
         }
-        //이메일 중복 체크
         if(memberRepository.existsByEmail(normalizedEmail)) {
             throw new IllegalStateException("이미 존재하는 이메일입니다");
         }
